@@ -71,11 +71,19 @@ public static class SciFiArenaBootstrap
         cam.fieldOfView = 70f;
         movement.cameraTransform = cam.transform;
 
+        SciFiPlayerBody body = playerObj.AddComponent<SciFiPlayerBody>();
+        PlayerCameraRig camRig = playerObj.AddComponent<PlayerCameraRig>();
+        camRig.movement = movement;
+        camRig.cameraTransform = cam.transform;
+        camRig.startInThirdPerson = true;
+        camRig.SetBodyRenderers(body.BodyRenderers);
+
         if (Object.FindFirstObjectByType<MovementHintHud>() == null &&
             Object.FindFirstObjectByType<SciFiHud>() == null)
         {
             MovementHintHud hud = playerObj.AddComponent<MovementHintHud>();
             hud.playerMovement = movement;
+            hud.cameraRig = camRig;
         }
     }
 

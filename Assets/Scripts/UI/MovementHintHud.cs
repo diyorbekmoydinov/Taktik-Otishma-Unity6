@@ -7,14 +7,15 @@ using UnityEngine;
 public class MovementHintHud : MonoBehaviour
 {
     public PlayerMovement playerMovement;
+    public PlayerCameraRig cameraRig;
 
-    private const string ControlsText = "WASD: Yurish  |  Shift: Yugurish  |  Space: Sakrash  |  C/Ctrl: Cho'kkalash  |  Esc: Kursor";
+    private const string ControlsText = "WASD: Yurish | Shift: Yugurish | Space: Sakrash | C/Ctrl: Cho'kkalash | V: 1/3-shaxs | Esc: Kursor";
 
     private Texture2D solidTex;
     private GUIStyle statusStyle;
     private GUIStyle controlsStyle;
 
-    private string cachedStatus = "FPS: --  |  Tezlik: 0.0 m/s  |  Holat: Turish";
+    private string cachedStatus = "FPS: --  |  3-shaxs  |  Tezlik: 0.0 m/s  |  Holat: Turish";
     private int frameCounter;
     private float sampleTimer;
 
@@ -24,6 +25,12 @@ public class MovementHintHud : MonoBehaviour
         {
             playerMovement = GetComponent<PlayerMovement>();
             if (playerMovement == null) playerMovement = FindFirstObjectByType<PlayerMovement>();
+        }
+
+        if (cameraRig == null)
+        {
+            cameraRig = GetComponent<PlayerCameraRig>();
+            if (cameraRig == null) cameraRig = FindFirstObjectByType<PlayerCameraRig>();
         }
 
         solidTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
@@ -43,8 +50,9 @@ public class MovementHintHud : MonoBehaviour
         sampleTimer = 0f;
 
         float speed = playerMovement != null ? playerMovement.CurrentSpeed : 0f;
+        string viewMode = (cameraRig != null && !cameraRig.IsThirdPerson) ? "1-shaxs" : "3-shaxs";
         string state = GetStateLabel();
-        cachedStatus = $"FPS: {fps}  |  Tezlik: {speed:F1} m/s  |  Holat: {state}";
+        cachedStatus = $"FPS: {fps}  |  {viewMode}  |  Tezlik: {speed:F1} m/s  |  Holat: {state}";
     }
 
     private string GetStateLabel()
@@ -90,7 +98,7 @@ public class MovementHintHud : MonoBehaviour
 
         const float x = 18f;
         const float y = 18f;
-        const float w = 540f;
+        const float w = 640f;
         const float h = 54f;
 
         GUI.color = new Color(0.03f, 0.08f, 0.14f, 0.74f);

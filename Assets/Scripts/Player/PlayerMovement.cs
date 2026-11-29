@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Yengil Sci-Fi FPS Qahramon harakati (Zero-GC Update):
+/// Yengil Sci-Fi FPS/TPS Qahramon harakati (Zero-GC Update):
 /// - WASD bilan silliq yurish, Shift bilan yugurish, Ctrl/C bilan cho'kkalash, Space bilan sakrash
 /// - Sichqoncha bilan aylanish, Esc bilan kursorni bo'shatish, yurganda yengil kamera tebranishi va qadam tovushi
 /// </summary>
@@ -26,6 +26,7 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Kamera va Qadam Effekti")]
     public Transform cameraTransform;
+    public bool useExternalCameraRig;
     public float mouseSensitivity = 0.14f;
     public float bobFrequency = 9.5f;
     public float bobAmplitude = 0.032f;
@@ -36,13 +37,22 @@ public class PlayerMovement : MonoBehaviour
     public bool IsCrouching { get; private set; }
     public bool IsGrounded => controller != null && controller.isGrounded;
     public float CurrentSpeed { get; private set; }
+    public float LookPitch => CameraPitch;
+    public Vector2 BobOffset => new Vector2(BobOffsetX, BobOffsetY);
+    public bool ExternalCameraControl
+    {
+        get => useExternalCameraRig;
+        set => useExternalCameraRig = value;
+    }
+    public float CameraPitch { get; private set; }
+    public float CurrentCamY { get; private set; }
+    public float BobOffsetX { get; private set; }
+    public float BobOffsetY { get; private set; }
 
     private CharacterController controller;
     private AudioSource footstepAudio;
     private Vector3 horizontalVel;
     private Vector3 velocity;
-    private float cameraPitch;
-    private float currentCamY;
     private float bobTimer;
     private float prevBobSin;
 
@@ -59,7 +69,7 @@ public class PlayerMovement : MonoBehaviour
         controller = GetComponent<CharacterController>();
         controller.height = standHeight;
         controller.center = new Vector3(0f, standHeight * 0.5f, 0f);
-        currentCamY = standCamY;
+        CurrentCamY = standCamY;
 
         if (enableFootsteps)
         {
@@ -78,7 +88,7 @@ public class PlayerMovement : MonoBehaviour
             cameraTransform = Camera.main.transform;
         }
 
-        if (cameraTransform != null)
+        if (!useExternalCameraRig && cameraTransform != null)
         {
             Vector3 localPos = cameraTransform.localPosition;
             localPos.y = standCamY;
@@ -115,13 +125,16 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleLook(Mouse mouse)
     {
-        if (Cursor.lockState != CursorLockMode.Locked || mouse == null || cameraTransform == null) return;
+        if (Cursor.lockState != CursorLockMode.Locked || mouse == null) return;
 
         Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
         transform.Rotate(Vector3.up * delta.x);
+        CameraPitch = Mathf.Clamp(CameraPitch - delta.y, -75f, 80f);
 
-        cameraPitch = Mathf.Clamp(cameraPitch - delta.y, -85f, 85f);
-        cameraTransform.localRotation = Quaternion.Euler(cameraPitch, 0f, 0f);
+        if (!useExternalCameraRig && cameraTransform != null)
+        {
+            cameraTransform.localRotation = Quaternion.Euler(CameraPitch, 0f, 0f);
+        }
     }
 
     private void HandleMove(Keyboard kb)
@@ -189,14 +202,11 @@ public class PlayerMovement : MonoBehaviour
         controller.center = new Vector3(0f, controller.height * 0.5f, 0f);
 
         float targetCamY = IsCrouching ? crouchCamY : standCamY;
-        currentCamY = Mathf.Lerp(currentCamY, targetCamY, dt);
+        CurrentCamY = Mathf.Lerp(CurrentCamY, targetCamY, dt);
     }
 
     private void UpdateCameraBobAndStep(bool grounded)
     {
-        if (cameraTransform == null) return;
-
-        Vector3 camLocal = cameraTransform.localPosition;
         if (grounded && CurrentSpeed > 0.4f)
         {
             float speedScale = IsSprinting ? 1.38f : (IsCrouching ? 0.65f : 1.0f);
@@ -204,8 +214,8 @@ public class PlayerMovement : MonoBehaviour
 
             float currentSin = Mathf.Sin(bobTimer);
             float amp = bobAmplitude * (IsSprinting ? 1.35f : (IsCrouching ? 0.55f : 1.0f));
-            camLocal.x = Mathf.Cos(bobTimer * 0.5f) * amp * 0.65f;
-            camLocal.y = currentCamY + currentSin * amp;
+            BobOffsetX = Mathf.Cos(bobTimer * 0.5f) * amp * 0.65f;
+            BobOffsetY = currentSin * amp;
 
             if (enableFootsteps && prevBobSin > 0f && currentSin <= 0f)
             {
@@ -215,12 +225,18 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            camLocal.x = Mathf.Lerp(camLocal.x, 0f, Time.deltaTime * 10f);
-            camLocal.y = Mathf.Lerp(camLocal.y, currentCamY, Time.deltaTime * 10f);
+            BobOffsetX = Mathf.Lerp(BobOffsetX, 0f, Time.deltaTime * 10f);
+            BobOffsetY = Mathf.Lerp(BobOffsetY, 0f, Time.deltaTime * 10f);
             prevBobSin = 0f;
         }
 
-        cameraTransform.localPosition = camLocal;
+        if (!useExternalCameraRig && cameraTransform != null)
+        {
+            Vector3 camLocal = cameraTransform.localPosition;
+            camLocal.x = BobOffsetX;
+            camLocal.y = CurrentCamY + BobOffsetY;
+            cameraTransform.localPosition = camLocal;
+        }
     }
 
     private void PlayFootstep()
