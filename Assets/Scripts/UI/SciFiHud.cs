@@ -15,6 +15,12 @@ public class SciFiHud : MonoBehaviour
     private GUIStyle titleStyle;
     private GUIStyle ammoStyle;
     private GUIStyle smallStyle;
+    // Zero-GC kesh: matn faqat qiymat o'zgarganda qayta quriladi:
+    private int cachedAmmoVal = -1;
+    private int cachedMagVal = -1;
+    private string cachedAmmoText = string.Empty;
+    private int cachedHpVal = -1;
+    private string cachedHpText = string.Empty;
 
     void Start()
     {
@@ -62,12 +68,10 @@ public class SciFiHud : MonoBehaviour
 
     void OnGUI()
     {
-        if (solidTex == null) return;
+        if (Event.current.type != EventType.Repaint || solidTex == null) return;
         EnsureStyles();
 
         DrawCrosshair();
-        DrawAmmoPanel();
-        DrawHealthPanel();
     }
 
     private void DrawCrosshair()
@@ -114,7 +118,13 @@ public class SciFiHud : MonoBehaviour
         }
         else
         {
-            GUI.Label(new Rect(x + 10f, y + 24f, w - 22f, 38f), $"{weapon.CurrentAmmo} / {weapon.magazineSize}", ammoStyle);
+            if (weapon.CurrentAmmo != cachedAmmoVal || weapon.magazineSize != cachedMagVal)
+            {
+                cachedAmmoVal = weapon.CurrentAmmo;
+                cachedMagVal = weapon.magazineSize;
+                cachedAmmoText = cachedAmmoVal + " / " + cachedMagVal;
+            }
+            GUI.Label(new Rect(x + 10f, y + 24f, w - 22f, 38f), cachedAmmoText, ammoStyle);
         }
     }
 
@@ -146,6 +156,12 @@ public class SciFiHud : MonoBehaviour
         GUI.DrawTexture(new Rect(x + 12f, y + 34f, (w - 24f) * hpFrac, 16f), solidTex);
 
         GUI.color = Color.white;
-        GUI.Label(new Rect(x + 16f, y + 32f, 120f, 20f), $"HP: {Mathf.CeilToInt(playerHealth.CurrentHealth)}", smallStyle);
+        int hpInt = Mathf.CeilToInt(playerHealth.CurrentHealth);
+        if (hpInt != cachedHpVal)
+        {
+            cachedHpVal = hpInt;
+            cachedHpText = "HP: " + hpInt;
+        }
+        GUI.Label(new Rect(x + 16f, y + 32f, 120f, 20f), cachedHpText, smallStyle);
     }
 }

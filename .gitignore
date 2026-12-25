@@ -7,8 +7,15 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/.utmp/
+/.kiro/
+/ProfilerCaptures/
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+/Assets/_UnusedArchive/
+/Assets/_UnusedArchive.meta
+/Assets/graphify-out/
+/Assets/graphify-out.meta
 
 *.csproj
 *.unityproj
@@ -35,3 +42,25 @@ desktop.ini
 *.apk
 *.aab
 *.unitypackage
+
+# Large Third-Party 3D Model / Asset Store Packs (>50 MB & >100 MB files excluded for clean GitHub push)
+/Assets/Models/
+/Assets/Models.meta
+/Assets/Animations/
+/Assets/Animations.meta
+/Assets/RetroStyleGames/
+/Assets/RetroStyleGames.meta
+/Assets/Hessburg - H70 Rocket/
+/Assets/Hessburg - H70 Rocket.meta
+/Assets/MK2/
+/Assets/MK2.meta
+/Assets/JMO Assets/
+/Assets/JMO Assets.meta
+/Assets/Resources/Weapons/
+/Assets/Resources/Weapons.meta
+/Assets/Resources/Monsters/
+/Assets/Resources/Monsters.meta
+/Assets/Resources/CityProps/
+/Assets/Resources/CityProps.meta
+/Assets/Resources/Vehicles/
+/Assets/Resources/Vehicles.meta

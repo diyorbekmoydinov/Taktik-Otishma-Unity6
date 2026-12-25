@@ -117,6 +117,21 @@ public class HealthComponent : MonoBehaviour, IDamageable
         }
     }
 
+    public void ResetFull()
+    {
+        CurrentHealth = maxHealth;
+        CurrentShield = maxShield;
+        IsDead = false;
+        lastDamageTime = -99f;
+    }
+
+    public void SetVitals(float health, float shield, bool dead)
+    {
+        CurrentHealth = Mathf.Clamp(health, 0f, maxHealth);
+        CurrentShield = Mathf.Clamp(shield, 0f, maxShield);
+        IsDead = dead;
+    }
+
     private void Die()
     {
         if (IsDead) return;
